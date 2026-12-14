@@ -21,6 +21,10 @@ public:
         pthread_mutex_unlock(&_lock);
     }
 
+    pthread_mutex_t *Ptr()
+    {
+        return &_lock;
+    }
     ~Mutex()
     {
         pthread_mutex_destroy(&_lock);

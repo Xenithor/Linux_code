@@ -29,27 +29,23 @@ namespace NS_LOG_MODULE
         {
         case LogLevel::INFO:
             return "INFO";
-        case LogLevel::WARNING:
-            return "WARNING";
+        case LogLevel::DEBUG:
+            return "DEBUG";
         case LogLevel::ERROR:
             return "ERROR";
         case LogLevel::FATAL:
             return "FATAL";
-        case LogLevel::DEBUG:
-            return "DEBUG";
-        default:
-            return "UNKNOWN";
+        case LogLevel::WARNING:
+            return "WARNING";
         }
-    }
+    };
 
-    // 1. 时间戳 2. 日期+时间
     std::string GetCurrentTime()
     {
         struct timeval current_time;
         int n = gettimeofday(&current_time, nullptr);
         (void)n;
 
-        // current_time.tv_sec; current_time.tv_usec;
         struct tm struct_time;
         localtime_r(&(current_time.tv_sec), &struct_time); // r: 可重入函数
         char timestr[128];
@@ -64,24 +60,20 @@ namespace NS_LOG_MODULE
         return timestr;
     }
 
-    // 输出角度 -- 刷新策略
-    // 1. 显示器打印
-    // 2. 文件写入
-    // 策略模式，策略接口
     class LogStrategy
     {
     public:
         virtual ~LogStrategy() = default;
         virtual void SyncLog(const std::string &message) = 0;
     };
-    // 控制台日志刷新策略, 日志将来要向显示器打印
+
     class ConsoleStrategy : public LogStrategy
     {
     public:
         void SyncLog(const std::string &message) override
         {
             LockGuard lockguard(_mutex);
-            std::cerr << message << std::endl; // ??
+            std::cerr << message << std::endl;
         }
         ~ConsoleStrategy()
         {
@@ -94,7 +86,6 @@ namespace NS_LOG_MODULE
     const std::string defaultpath = "./log";
     const std::string defaultfilename = "log.txt";
 
-    // 文件策略
     class FileLogStrategy : public LogStrategy
     {
     public:
@@ -123,8 +114,8 @@ namespace NS_LOG_MODULE
                 {
                     _logpath += "/";
                 }
-                std::string targetlog = _logpath + _logfilename; // "./log/log.txt"
-                std::ofstream out(targetlog, std::ios::app);     // 追加方式写入
+                std::string targetlog = _logpath + _logfilename;
+                std::ofstream out(targetlog, std::ios::app); // 追加方式写入
                 if (!out.is_open())
                 {
                     std::cerr << "open " << targetlog << "failed" << std::endl;
@@ -145,22 +136,6 @@ namespace NS_LOG_MODULE
         Mutex _mutex;
     };
 
-    // 交给大家
-    // const std::string defaultfilename = "log.info";
-    // const std::string defaultfilename = "log.warning";
-    // const std::string defaultfilename = "log.fatal";
-    // const std::string defaultfilename = "log.error";
-    // const std::string defaultfilename = "log.debug";
-    // 文件策略&&分日志等级来进行保存
-    // class FileLogLevelStrategy : public LogStrategy
-    // {
-    // public:
-    // private:
-    // };
-
-    // 日志类:
-    // 1. 日志的生成
-    // 2. 根据不同的策略，进行刷新
     class Logger
     {
         // 日志的生成:
@@ -209,7 +184,7 @@ namespace NS_LOG_MODULE
                 std::stringstream ss;
                 ss << info;
                 _loginfo += ss.str();
-                return *this; // 返回当前LogMessage对象，方便下次继续进行<<
+                return *this;
             }
 
             ~LogMessage()
@@ -232,8 +207,6 @@ namespace NS_LOG_MODULE
             Logger &_logger; // 方便我们后续进行策略式刷新
         };
 
-        // 这里已经不是内部类了
-        // 故意采用拷贝LogMessage
         LogMessage operator()(LogLevel level, std::string filename, int line)
         {
             return LogMessage(level, filename, line, *this);
@@ -254,7 +227,5 @@ namespace NS_LOG_MODULE
 #define ENABLE_FILE_LOG_STRATEGY() logger.UseFileStrategy();
 
 #define LOG(level) logger(level, __FILE__, __LINE__)
-
 }
-
 #endif
