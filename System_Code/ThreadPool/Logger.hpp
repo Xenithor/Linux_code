@@ -38,7 +38,7 @@ namespace NS_LOG_MODULE
         case LogLevel::WARNING:
             return "WARNING";
         }
-    };
+    }
 
     std::string GetCurrentTime()
     {

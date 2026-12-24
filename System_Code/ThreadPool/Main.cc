@@ -50,10 +50,8 @@ int main()
         tp->Enqueue(t);
         sleep(1);
 
-        // tp->Enqueue([](){
-        //         LOG(LogLevel::DEBUG) << "我是一个任务, 正在被处理...";
-        //     }
-        // );
+        // tp->Enqueue([t]()
+        //             { LOG(LogLevel::DEBUG) << "我是一个任务, 正在被处理..."; });
         // sleep(1);
     }
 
