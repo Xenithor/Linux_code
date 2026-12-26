@@ -85,6 +85,63 @@ namespace NS_SOCKET_MODULE
                 exit(BIND_ERR);
             }
         }
+        void ListenSocketOrDie() override
+        {
+            if (listen(_sockfd, gbacklog) != 0)
+            {
+                LOG(LogLevel::FATAL) << "listen socket error";
+                exit(LISTEN_ERR);
+            }
+        }
+        std::shared_ptr<Socket> Accepter(InetAddr &clientaddr) override
+        {
+            struct sockaddr_in addr;
+            socklen_t len=sizeof(addr);
+            int sockfd=accept(_sockfd,CONV(&addr),&len);
+            if(sockfd<0)
+            {
+                  LOG(LogLevel::WARNING) << "accept error";
+                return nullptr;
+            }
+            clientaddr=addr;
+            return std::make_shared<TcpSocket>(sockfd);
+        }
+        int Sockfd() override
+        {
+            return _sockfd;
+        }
+        int Recv(std::string *out) override
+        {
+            char inbuffer[1024];
+            ssize_t n=recv(_sockfd,inbuffer,sizeof(inbuffer)-1,0);
+            if(n>0)
+            {
+                inbuffer[n]=0;
+                *out+=inbuffer;
+            }
+            return n;
+        }
+        int Send(const std::string &in) override
+        {
+            return send(_sockfd,in.c_str(),in.size(),0);
+        }
+        void Close() override
+        {
+            if(_sockfd>=0)
+            {
+                close(_sockfd);
+                _sockfd=-1;
+            }
+        }
+        bool Connect(InetAddr &addr) override
+        {
+            int n=connect(_sockfd,addr.NetAddress(),addr.Len());
+            if(n<0)
+                return false;
+            else 
+            return true;
+        }
+        ~TcpSocket() {}
 
     private:
         int _sockfd;
