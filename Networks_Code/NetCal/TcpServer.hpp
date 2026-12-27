@@ -20,7 +20,7 @@ public:
     _listensock(std::make_unique<TcpSocket>()),
     _handler(handler)
     {
-        _listensock->BuildTcpClientSocketMethod(_port);
+        _listensock->BuildTcpSocketMethod(_port);
         LOG(LogLevel::INFO) << "create listen socket success: " << _listensock->Sockfd();
     }
     void Loop()
@@ -36,10 +36,12 @@ public:
 
             if(fork()==0)
             {
-
+                service(sockfd, clientaddr);
+                sockfd->Close();
+                exit(0);
             }
         }
-        
+    } 
         ~TcpServer()
         {}
 
@@ -74,9 +76,9 @@ private:
             }
             }
         }
-    }
+    
 private:
     uint16_t _port;
     std::unique_ptr<Socket> _listensock;
     Handler_t _handler;
-}
+};

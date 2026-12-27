@@ -27,7 +27,7 @@ int main(int argc, char *argv[])
     uint16_t server_port = std::stoi(argv[2]);
 
     std::unique_ptr<Socket> socket = std::make_unique<TcpSocket>();
-    socket->BuildTcpClientSockMethod();
+    socket->BuildTcpClientSocketMethod();
 
     InetAddr serveraddress(server_port, server_ip);
     bool n = socket->Connect(serveraddress);
@@ -37,19 +37,15 @@ int main(int argc, char *argv[])
         exit(2);
     }
 
-    Protocol protocol(HandlerResponse);
+    Protocol protocol(HanlderResponse);
     std::string inbuffer;
-    while(true)
+    while (true)
     {
-        int cnt=3;
+        int cnt = 3;
         std::string outbuffer;
-        while(cnt--)
+        while (cnt--)
         {
-            int cnt=3;
-            std::string outbuffer;
-            while(cnt--)
-            {
-                // 0. 获取数据
+            // 0. 获取数据
             int x, y;
             char oper;
             std::cout << "Enter Your x: ";
@@ -58,31 +54,30 @@ int main(int argc, char *argv[])
             std::cin >> y;
             std::cout << "Enter Your oper: ";
             std::cin >> oper;
-            
-            // 1. 定义请求对象
-            Request req(x,y,oper);
 
-            //2.序列化
+            // 1. 定义请求对象
+            Request req(x, y, oper);
+
+            // 2.序列化
             std::string req_json;
             req.Serialize(&req_json);
 
-            //3.封装报头
-            std::string send_req_string=procotol.Packet(req_json);
-            outbuffer+=send_req_string;
-            }
-        std::cout << "\n" << outbuffer << std::endl;
+            // 3.封装报头
+            std::string send_req_string = protocol.Packet(req_json);
+            outbuffer += send_req_string;
+        }
+        std::cout << "\n"
+                  << outbuffer << std::endl;
 
-         // 4. 发送
+        // 4. 发送
         socket->Send(outbuffer);
 
         // 5. 接收
         socket->Recv(&inbuffer);
 
         // 6. 解析
-        procotol.ParseResponse(inbuffer);
-        }
-        socket->Close();
-    return 0;
-
+        protocol.ParseResponse(inbuffer);
     }
+    socket->Close();
+    return 0;
 }

@@ -19,7 +19,7 @@ public:
     InetAddr(const struct sockaddr_in &address) : _address(address), _len(sizeof(address))
     {
         char ipstr[32];
-        inet_ntop(AF_INET, &(_address..sin_addr), ipstr, sizeof(ipstr));
+        inet_ntop(AF_INET, &(_address.sin_addr), ipstr, sizeof(ipstr));
         _ip = ipstr;
         _port = ntohs(_address.sin_port);
         // _ip = inet_ntoa(_address.sin_addr);
